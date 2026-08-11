@@ -167,7 +167,7 @@ export const MENU: MenuCategory[] = [
   {
     id: 'cig',
     label: { tr: 'Çiğ, Taze & Marine', en: 'Raw, Fresh & Cured' },
-    note: { tr: 'Marmara ve Ege'nin günlük tazeliği.', en: 'Daily freshness from the Marmara and Aegean seas.' },
+    note: { tr: 'Marmara ve Ege’nin günlük tazeliği.', en: 'Daily freshness from the Marmara and Aegean seas.' },
     items: [
       {
         name: { tr: 'Ahtapot Carpaccio', en: 'Octopus Carpaccio' },
@@ -319,7 +319,7 @@ export const MENU: MenuCategory[] = [
       {
         name: { tr: 'Sıcak Mevsim Otları', en: 'Sautéed Seasonal Aegean Greens' },
         price: '590 ₺',
-        desc: { tr: 'Ege'nin sıcak mevsim otları, zeytinyağıyla.', en: 'Warm Aegean wild greens in olive oil.' },
+        desc: { tr: 'Ege’nin sıcak mevsim otları, zeytinyağıyla.', en: 'Warm Aegean wild greens in olive oil.' },
       },
       {
         name: { tr: 'Ballı Börek', en: 'Honey Filo Pastry' },
@@ -561,7 +561,7 @@ export const MENU: MenuCategory[] = [
       {
         name: { tr: 'Giritli Baklava', en: 'Giritli Baklava' },
         price: '400 ₺ / adet',
-        desc: { tr: 'Giritli'nin baklavası, ince ve şerbetli.', en: 'Giritli baklava — thin and syrup-soaked.' },
+        desc: { tr: 'Giritli’nin baklavası, ince ve şerbetli.', en: 'Giritli baklava — thin and syrup-soaked.' },
       },
       {
         name: { tr: 'Mevsim Meyveleri Tabağı', en: 'Seasonal Fruit Plate' },
@@ -608,7 +608,7 @@ export const MENU: MenuCategory[] = [
       {
         name: { tr: 'Ouzo of Plomari', en: 'Ouzo of Plomari' },
         price: '450 ₺ / kadeh',
-        desc: { tr: 'Ege'nin diğer yakasından, anason dostumuz.', en: 'From across the Aegean — our aniseed friend.' },
+        desc: { tr: 'Ege’nin diğer yakasından, anason dostumuz.', en: 'From across the Aegean — our aniseed friend.' },
       },
       {
         name: { tr: 'Zeytin Negroni', en: 'Olive Negroni' },
@@ -664,12 +664,12 @@ export const MENU: MenuCategory[] = [
       {
         name: { tr: 'Uludağ Premium Su 1L', en: 'Uludağ Premium Water 1L' },
         price: '100 ₺',
-        desc: { tr: 'Bursa'nın dağ suyu.', en: 'Water from Bursa’s mountain.' },
+        desc: { tr: 'Bursa’nın dağ suyu.', en: 'Water from Bursa’s mountain.' },
       },
       {
         name: { tr: 'Uludağ Gazoz 250ml', en: 'Uludağ Gazoz 250ml' },
         price: '120 ₺',
-        desc: { tr: 'Bursa'nın efsane gazozu.', en: 'Bursa’s legendary fizzy drink.' },
+        desc: { tr: 'Bursa’nın efsane gazozu.', en: 'Bursa’s legendary fizzy drink.' },
       },
       {
         name: { tr: 'Coca-Cola / Fanta 250ml', en: 'Coca-Cola / Fanta 250ml' },

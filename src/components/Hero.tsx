@@ -27,7 +27,7 @@ const TICKER = [
 
 export default function Hero({ started }: { started: boolean }) {
   const reduce = useReducedMotion();
-  const { lang, L } = useLang();
+  const { lang } = useLang();
   const { open } = useOpenStatus();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
