@@ -271,7 +271,8 @@ export default function MenuSection() {
     const el = scrollRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth + 4) return;
+      if (e.ctrlKey) return; // pinç/zoom'u bozma
+      if (el.scrollWidth <= el.clientWidth + 4) return; // taşma yoksa sayfa normal kayar
       if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // trackpad yatay kaydırma native çalışır
       const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
       const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 && e.deltaY > 0;
@@ -331,7 +332,7 @@ export default function MenuSection() {
         <div className="relative mx-auto max-w-[1240px]">
           <div
             ref={scrollRef}
-            className="container-x flex gap-2 overflow-x-auto py-4 no-scrollbar [overscroll-behavior-x:contain]"
+            className="flex w-full flex-nowrap gap-2 overflow-x-auto overflow-y-hidden py-4 pl-[clamp(1.25rem,5vw,5rem)] pr-[clamp(3rem,7vw,5rem)] no-scrollbar [overscroll-behavior-x:contain]"
           >
             {MENU.map((c) => {
               const isActive = c.id === cat;
@@ -342,7 +343,7 @@ export default function MenuSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setCat(c.id)}
-                  className={`relative flex-none whitespace-nowrap rounded-full px-5 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 ${
+                  className={`relative flex-none whitespace-nowrap shrink-0 rounded-full px-5 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 ${
                     isActive
                       ? 'text-ivory'
                       : 'border border-deep/15 bg-white/60 text-deep/70 hover:border-terra/50 hover:text-terra'
