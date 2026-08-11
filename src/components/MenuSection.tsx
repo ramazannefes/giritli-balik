@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, UtensilsCrossed, X, ZoomIn } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import { MENU, SITE, menuImage, type MenuItem } from '../data/site';
 import { useNavbarHide } from '../hooks/useScrollState';
@@ -239,6 +239,60 @@ export default function MenuSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const active = MENU.find((c) => c.id === cat) ?? MENU[0];
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLButtonElement>(null);
+  const [showLeft, setShowLeft] = useState(false);
+  const [showRight, setShowRight] = useState(false);
+
+  const updateEdges = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowLeft(el.scrollLeft > 4);
+    setShowRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateEdges();
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(updateEdges);
+    ro.observe(el);
+    el.addEventListener('scroll', updateEdges, { passive: true });
+    window.addEventListener('resize', updateEdges);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('scroll', updateEdges);
+      window.removeEventListener('resize', updateEdges);
+    };
+  }, [updateEdges]);
+
+  // Desktop: fare tekerleğini yatay kaydırmaya çevir
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 4) return;
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // trackpad yatay kaydırma native çalışır
+      const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 && e.deltaY > 0;
+      if (atStart || atEnd) return; // sınırda sayfa normal kaymaya devam etsin
+      e.preventDefault();
+      const factor = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      el.scrollLeft += e.deltaY * factor;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Aktif kategori seçildiğinde görünür alana kaydır
+  useEffect(() => {
+    const el = scrollRef.current;
+    const btn = activeRef.current;
+    if (!el || !btn) return;
+    const target = btn.offsetLeft - el.clientWidth / 2 + btn.clientWidth / 2;
+    el.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [cat]);
+
   useEffect(() => {
     setOpenIndex(null);
   }, [cat]);
@@ -265,33 +319,63 @@ export default function MenuSection() {
         </div>
       </div>
 
-      {/* sticky kategori navigasyonu */}
+      {/* sticky kategori navigasyonu — yatay kaydırılabilir */}
       <div
         className={`sticky z-40 border-b border-deep/8 bg-ivory2/95 backdrop-blur transition-all duration-300 ${
           navHidden ? 'top-0' : 'top-[98px]'
         }`}
         role="tablist"
+        aria-orientation="horizontal"
         aria-label={lang === 'tr' ? 'Menü kategorileri' : 'Menu categories'}
       >
-        <div className="container-x flex gap-2 overflow-x-auto py-4 no-scrollbar">
-          {MENU.map((c) => (
-            <button
-              key={c.id}
-              role="tab"
-              aria-selected={c.id === cat}
-              onClick={() => setCat(c.id)}
-              className={`flex-none rounded-full px-5 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] transition-all duration-300 ${
-                c.id === cat
-                  ? 'bg-deep text-ivory shadow-navy'
-                  : 'border border-deep/15 bg-white/60 text-deep/70 hover:border-terra/50 hover:text-terra'
-              }`}
-            >
-              {L(c.label)}
-              <span className={`ml-2 text-[10px] ${c.id === cat ? 'text-terra2' : 'text-sand3'}`}>
-                {String(c.items.length).padStart(2, '0')}
-              </span>
-            </button>
-          ))}
+        <div className="relative mx-auto max-w-[1240px]">
+          <div
+            ref={scrollRef}
+            className="container-x flex gap-2 overflow-x-auto py-4 no-scrollbar [overscroll-behavior-x:contain]"
+          >
+            {MENU.map((c) => {
+              const isActive = c.id === cat;
+              return (
+                <button
+                  key={c.id}
+                  ref={isActive ? activeRef : undefined}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setCat(c.id)}
+                  className={`relative flex-none whitespace-nowrap rounded-full px-5 py-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 ${
+                    isActive
+                      ? 'text-ivory'
+                      : 'border border-deep/15 bg-white/60 text-deep/70 hover:border-terra/50 hover:text-terra'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="cat-active-pill"
+                      className="absolute inset-0 rounded-full bg-deep shadow-navy"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative z-10">{L(c.label)}</span>
+                  <span className={`relative z-10 ml-2 text-[10px] ${isActive ? 'text-terra2' : 'text-sand3'}`}>
+                    {String(c.items.length).padStart(2, '0')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {showLeft && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-ivory2 to-transparent sm:w-16"
+            />
+          )}
+          {showRight && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-ivory2 to-transparent sm:w-16"
+            />
+          )}
         </div>
       </div>
 
